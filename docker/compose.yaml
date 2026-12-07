@@ -1,0 +1,53 @@
+name: recipefinder
+services:
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:?Run infra/setup.ps1}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Run infra/setup.ps1}
+      MONGO_APP_USER: ${MONGO_APP_USER:?Run infra/setup.ps1}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?Run infra/setup.ps1}
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo_data:/data/db
+      - ./mongo/001-init.js:/docker-entrypoint-initdb.d/001-init.js:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --host 127.0.0.1 -u $$MONGO_INITDB_ROOT_USERNAME -p $$MONGO_INITDB_ROOT_PASSWORD --authenticationDatabase admin --eval 'quit(db.adminCommand({ping:1}).ok ? 0 : 1)'" ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+  api:
+    build:
+      context: ..
+      dockerfile: docker/backend.Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      Mongo__ConnectionString: mongodb://${MONGO_APP_USER}:${MONGO_APP_PASSWORD}@mongo:27017/recipefinder?authSource=recipefinder
+      Mongo__Database: recipefinder
+      Auth__SigningKey: ${AUTH_SIGNING_KEY:?Run infra/setup.ps1}
+      Photos__Root: /data/photos
+      Commerce__Mode: ${COMMERCE_MODE:-demo}
+      Commerce__ShopId: ${COMMERCE_SHOP_ID:-}
+      Commerce__Secret: ${COMMERCE_SECRET:-}
+      Commerce__ReturnUrl: ${COMMERCE_RETURN_URL:-}
+      Commerce__VatCode: ${COMMERCE_VAT_CODE:-}
+      Commerce__CatalogPath: /commerce/catalog.json
+      Commerce__YandexToken: ${COMMERCE_YANDEX_TOKEN:-}
+      Commerce__PickupName: ${COMMERCE_PICKUP_NAME:-}
+      Commerce__PickupPhone: ${COMMERCE_PICKUP_PHONE:-}
+      Commerce__PickupAddress: ${COMMERCE_PICKUP_ADDRESS:-}
+    volumes:
+      - api_data:/data
+      - ./commerce:/commerce:ro
+    ports:
+      - "127.0.0.1:18080:8080"
+    depends_on:
+      mongo:
+        condition: service_healthy
+volumes:
+  mongo_data:
+  api_data:

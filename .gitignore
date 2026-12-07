@@ -1,0 +1,11 @@
+node_modules/
+**/bin/
+**/obj/
+.env
+frontend/android/local.properties
+frontend/android/.gradle/
+frontend/android/app/build/
+infra/local/
+*.log
+backend/publish/
+docker/commerce/catalog.json

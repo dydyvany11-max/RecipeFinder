@@ -1,0 +1,22 @@
+[
+  "UUIDv7 account; opaque client credentials; JWT not exposed",
+  "Email and login normalization; duplicate prevention; bad-password denial",
+  "Cursor pagination without duplicates",
+  "Catalog uses UUIDv7",
+  "Create recipe; owner assigned by server",
+  "Private recipe hidden; another user cannot edit or delete it",
+  "Optimistic concurrency rejects stale edit",
+  "Domain invariants reject zero servings and negative amounts",
+  "Idempotent favorites",
+  "Shopping persists; duplicate ingredients merged; item UUIDv7",
+  "Shopping ownership is isolated",
+  "Shopping checkbox persists",
+  "Remove purchased ingredients",
+  "Photo URL input rejected",
+  "File photo upload returns UUIDv7",
+  "Published photo is served as an image",
+  "Cannot attach another user photo",
+  "Refresh rotates both credentials and invalidates old access",
+  "Refresh replay revokes session",
+  "Delete recipe and logout revoke access"
+]

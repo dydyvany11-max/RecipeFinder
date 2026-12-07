@@ -1,0 +1,26 @@
+{
+  "project": "RecipeFinder",
+  "verifiedAt": "2026-10-16T18:08:59.5034307+05:00",
+  "node": "24.12.0",
+  "dotnet": "10.0.101",
+  "jdk": "17.0.20.1",
+  "reactNative": "0.88.0",
+  "androidEmulator": "API 35 / x86_64 / WHPX",
+  "checks": {
+    "backendBuild": "passed",
+    "frontendTypecheck": "passed",
+    "frontendLint": "passed",
+    "frontendRenderTest": "passed",
+    "mongoSchemaAndIndexes": "passed",
+    "mongoUniqueAndTTL": "passed",
+    "migration002Idempotency": "passed (3 updates, then 0)",
+    "apiCatalogSearchValidation": "passed",
+    "apiDependencyFailureAndRecovery": "passed (503, recovery 200)",
+    "androidBuild": "passed",
+    "androidInstall": "passed",
+    "androidOfflineLaunch": "passed",
+    "physicalAndroid": "not available: user has no Android phone",
+    "lab4PdfPages": 12,
+    "c4PdfPages": 8
+  }
+}

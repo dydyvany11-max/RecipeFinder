@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><ProjectReference Include="../RecipeFinder.Domain/RecipeFinder.Domain.csproj" /><ProjectReference Include="../RecipeFinder.Services/RecipeFinder.Services.csproj" /><PackageReference Include="MongoDB.Driver" Version="3.12.0" /></ItemGroup></Project>

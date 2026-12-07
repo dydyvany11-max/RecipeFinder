@@ -1,0 +1,18 @@
+[
+  {
+    "name": "Мука",
+    "unit": "g",
+    "packAmount": 1000,
+    "price": 11500,
+    "label": "1 кг",
+    "aliases": ["мука пшеничная"]
+  },
+  {
+    "name": "Молоко",
+    "unit": "ml",
+    "packAmount": 1000,
+    "price": 12400,
+    "label": "1 л",
+    "aliases": []
+  }
+]

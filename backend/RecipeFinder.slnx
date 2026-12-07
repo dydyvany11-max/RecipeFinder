@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RecipeFinder.Api/RecipeFinder.Api.csproj" />
+    <Project Path="src/RecipeFinder.Domain/RecipeFinder.Domain.csproj" />
+    <Project Path="src/RecipeFinder.Infrastructure/RecipeFinder.Infrastructure.csproj" />
+    <Project Path="src/RecipeFinder.Services/RecipeFinder.Services.csproj" />
+  </Folder>
+</Solution>
