@@ -74,6 +74,16 @@ def enableProguardInReleaseBuilds = false
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
+def hostedOrigin = providers.gradleProperty("recipeFinderOrigin").orNull
+if (hostedOrigin != null) {
+    def endpoint = new URI(hostedOrigin)
+    if (endpoint.scheme != "https" || !endpoint.host || endpoint.userInfo != null ||
+        endpoint.path || endpoint.query != null || endpoint.fragment != null ||
+        endpoint.port == 0 || endpoint.port > 65535) {
+        throw new GradleException("recipeFinderOrigin must be an HTTPS origin without a trailing slash")
+    }
+}
+
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
@@ -86,6 +96,8 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
+        buildConfigField "String", "API_ORIGIN", groovy.json.JsonOutput.toJson(hostedOrigin ?: "http://10.0.2.2:18080")
+        manifestPlaceholders.recipeFinderAllowHttp = "false"
     }
     signingConfigs {
         debug {
@@ -98,6 +110,7 @@ android {
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
+            manifestPlaceholders.recipeFinderAllowHttp = (hostedOrigin == null).toString()
         }
         release {
             // Caution! In production, you need to generate your own keystore file.

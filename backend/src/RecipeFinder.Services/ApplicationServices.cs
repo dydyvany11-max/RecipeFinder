@@ -26,7 +26,8 @@ public interface IPersonalStore
     Task<ShoppingList> ShoppingAsync(string userId, CancellationToken ct);
     Task<bool> SaveShoppingAsync(ShoppingList list, CancellationToken ct);
     Task<Photo?> GetPhotoAsync(string id, CancellationToken ct);
-    Task SavePhotoAsync(Photo photo, CancellationToken ct);
+    Task SavePhotoAsync(Photo photo, CancellationToken ct, byte[]? content = null);
+    Task<byte[]?> GetPhotoContentAsync(string id, CancellationToken ct);
 }
 public sealed record Tokens(string AccessToken, string RefreshToken, DateTime AccessExpiresAt, object User);
 public sealed class AuthService(IIdentityStore store, IPasswords passwords, IServerTickets tickets)

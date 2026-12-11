@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: recipefinder-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./docker/backend.Dockerfile
+    dockerContext: .
+    healthCheckPath: /health/ready
+    autoDeployTrigger: off
+    envVars:
+      - key: ASPNETCORE_URLS
+        value: http://+:10000
+      - key: Mongo__ConnectionString
+        sync: false
+      - key: Mongo__Database
+        value: recipefinder
+      - key: Mongo__InitializeOnStartup
+        value: "true"
+      - key: Photos__StoreInMongo
+        value: "true"
+      - key: Auth__SigningKey
+        generateValue: true
+      - key: Commerce__Mode
+        value: demo

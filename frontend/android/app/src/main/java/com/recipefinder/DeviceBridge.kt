@@ -21,9 +21,15 @@ class DeviceBridgePackage : ReactPackage {
 
 class DeviceBridge(private val ctx: ReactApplicationContext) : ReactContextBaseJavaModule(ctx) {
   private var pending: Promise? = null
-  private val prefs = ctx.getSharedPreferences("recipefinder_session", 0)
+  private val sessionStore = if (BuildConfig.API_ORIGIN.startsWith("https://")) {
+    "recipefinder_session_" + android.net.Uri.encode(BuildConfig.API_ORIGIN)
+  } else {
+    "recipefinder_session"
+  }
+  private val prefs = ctx.getSharedPreferences(sessionStore, 0)
   private val alias = "recipefinder_session_aes_v1"
   override fun getName() = "DeviceBridge"
+  override fun getConstants(): Map<String, Any> = mapOf("apiOrigin" to BuildConfig.API_ORIGIN)
   init {
     ctx.addActivityEventListener(object : BaseActivityEventListener() {
       override fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) {

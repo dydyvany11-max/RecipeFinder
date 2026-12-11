@@ -31,7 +31,12 @@ builder.Services.AddRateLimiter(o=> {
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 45, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
 var app=builder.Build();
-if(args.Contains("--migrate")) { await SchemaBootstrapper.RunAsync(app.Services.GetRequiredService<IMongoDatabase>()); Console.WriteLine("Migration 003 complete. Existing records backed up; UUIDv7 schema ready."); return; }
+var migrateOnly = args.Contains("--migrate");
+if (migrateOnly || app.Configuration.GetValue<bool>("Mongo:InitializeOnStartup"))
+{
+    await SchemaBootstrapper.RunAsync(app.Services.GetRequiredService<IMongoDatabase>());
+    if (migrateOnly) return;
+}
 app.UseExceptionHandler();
 app.UseSwagger();
 app.UseSwaggerUI(o=> { o.SwaggerEndpoint("/swagger/v1/swagger.json","RecipeFinder v1"); o.DocumentTitle="RecipeFinder · Swagger"; o.EnableTryItOutByDefault(); });
@@ -89,7 +94,10 @@ app.MapPost("/api/v1/photos",async(HttpContext c,PhotoFiles files,CancellationTo
 app.MapGet("/api/v1/photos/{id}",async(string id,HttpContext c,IPersonalStore s,IRecipeRepository r,PhotoFiles files,CancellationToken ct)=>{
     if(!Ids.Valid(id))return Results.NotFound();var p=await s.GetPhotoAsync(id,ct);
     if(p is null||(p.UserId!=Viewer(c)&&!await r.PhotoIsPublicAsync(id,ct)))return Results.NotFound();
-    var path=files.PathOf(p);return File.Exists(path)?Results.File(path,p.ContentType,enableRangeProcessing:false):Results.NotFound();});
+    var path=files.PathOf(p);
+    if (File.Exists(path)) return Results.File(path,p.ContentType,enableRangeProcessing:false);
+    var content = await s.GetPhotoContentAsync(id, ct);
+    return content is null ? Results.NotFound() : Results.File(content, p.ContentType);});
 app.Run();
 
 record RegisterInput(string? Login,string? Email,string? Password,string? DisplayName);

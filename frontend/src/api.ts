@@ -1,6 +1,8 @@
 import { NativeModules } from 'react-native';
 
-export const API = 'http://10.0.2.2:18080/api/v1';
+const bridge = NativeModules.DeviceBridge;
+export const API = (bridge?.apiOrigin ?? 'http://10.0.2.2:18080') + '/api/v1';
+const hosted = API.startsWith('https://');
 export type User = {
   id: string;
   login: string;
@@ -45,7 +47,6 @@ export class ApiError extends Error {
     super(message);
   }
 }
-const bridge = NativeModules.DeviceBridge;
 let session: Tokens | null = null;
 let listener: ((value: Tokens | null) => void) | undefined;
 let refreshing: Promise<void> | null = null;
@@ -82,7 +83,8 @@ async function send(
   token?: string,
 ) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), path.startsWith('/orders') ? 35000 : 15000);
+  const timeout = hosted ? 90000 : path.startsWith('/orders') ? 35000 : 15000;
+  const timer = setTimeout(() => controller.abort(), timeout);
   try {
     const multipart = body instanceof FormData;
     const response = await fetch(API + path, {
@@ -123,7 +125,9 @@ async function send(
       throw error;
     }
     throw new ApiError(
-      'Нет связи с сервером. Проверьте, запущен ли Docker, и повторите.',
+      hosted
+        ? 'Нет связи с сервером. Проверьте интернет и повторите через минуту.'
+        : 'Нет связи с сервером. Проверьте, запущен ли Docker, и повторите.',
     );
   } finally {
     clearTimeout(timer);

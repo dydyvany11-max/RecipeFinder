@@ -18,6 +18,11 @@ public sealed class PhotoFiles(IConfiguration config, IPersonalStore store)
         if(png){var width=System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(16,4));var height=System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(20,4));
             if(width==0||height==0||width>12000||height>12000||(ulong)width*height>40000000)throw new RuleException("Слишком большое разрешение изображения.");}
         var id=Ids.New();var photo=new Photo(id,actor,id+(png?".png":jpeg?".jpg":".webp"),type);
+        if (config.GetValue<bool>("Photos:StoreInMongo"))
+        {
+            await store.SavePhotoAsync(photo, ct, bytes);
+            return photo;
+        }
         Directory.CreateDirectory(Root);var path=Path.Combine(Root,photo.FileName);await File.WriteAllBytesAsync(path,bytes,ct);
         try{await store.SavePhotoAsync(photo,ct);}catch{File.Delete(path);throw;}
         return photo;

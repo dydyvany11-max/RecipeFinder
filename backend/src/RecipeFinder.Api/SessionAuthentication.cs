@@ -30,7 +30,10 @@ public sealed class ServerTickets : IServerTickets
     public ServerTickets(IConfiguration config)
     {
         var secret = config["Auth:SigningKey"] ?? throw new InvalidOperationException("Run infra/setup.ps1 to generate Auth signing key.");
-        if (secret.Length < 64) throw new InvalidOperationException("Auth signing key is too short.");
+        // Render generates 32 random bytes encoded as Base64. Existing local keys are hex strings.
+        if (secret.Length < 64 &&
+            (!Convert.TryFromBase64String(secret, new byte[32], out var written) || written != 32))
+            throw new InvalidOperationException("Auth signing key is too short.");
         key = new(Encoding.UTF8.GetBytes(secret));
     }
     public string Issue(string userId, string sessionId) => handler.CreateToken(new SecurityTokenDescriptor {

@@ -52,6 +52,26 @@ public sealed class MongoApplicationStore(IMongoDatabase db) : IIdentityStore, I
         var r=await C("shopping_lists").UpdateOneAsync(F.Eq("_id",l.Id)&F.Eq("userId",l.UserId)&F.Eq("version",l.Version),U.Set("items",new BsonArray(l.Items.Select(i=>new BsonDocument{["id"]=i.Id,["name"]=i.Name,["amount"]=new Decimal128(i.Amount),["unit"]=i.Unit,["checked"]=i.Checked,["recipeId"]=B(i.RecipeId)}))).Inc("version",1).Set("updatedAt",DateTime.UtcNow),cancellationToken:ct);return r.ModifiedCount==1;
     }
     public async Task<Photo?> GetPhotoAsync(string id,CancellationToken ct)
-    {var d=await C("photos").Find(F.Eq("_id",id)).FirstOrDefaultAsync(ct);return d is null?null:new(id,d["userId"].AsString,d["fileName"].AsString,d["contentType"].AsString);}
-    public Task SavePhotoAsync(Photo p,CancellationToken ct)=>C("photos").InsertOneAsync(new BsonDocument{["_id"]=p.Id,["userId"]=p.UserId,["fileName"]=p.FileName,["contentType"]=p.ContentType,["schemaVersion"]=3,["createdAt"]=DateTime.UtcNow},cancellationToken:ct);
+    {
+        var doc = await C("photos").Find(F.Eq("_id", id))
+            .Project(Builders<BsonDocument>.Projection.Exclude("content")).FirstOrDefaultAsync(ct);
+        return doc is null ? null : new(id, doc["userId"].AsString, doc["fileName"].AsString, doc["contentType"].AsString);
+    }
+
+    public async Task<byte[]?> GetPhotoContentAsync(string id, CancellationToken ct)
+    {
+        var doc = await C("photos").Find(F.Eq("_id", id))
+            .Project(Builders<BsonDocument>.Projection.Include("content")).FirstOrDefaultAsync(ct);
+        return doc?.GetValue("content", BsonNull.Value) is BsonBinaryData content ? content.Bytes : null;
+    }
+
+    public Task SavePhotoAsync(Photo photo, CancellationToken ct, byte[]? content = null)
+    {
+        var doc = new BsonDocument {
+            ["_id"] = photo.Id, ["userId"] = photo.UserId, ["fileName"] = photo.FileName,
+            ["contentType"] = photo.ContentType, ["schemaVersion"] = 3, ["createdAt"] = DateTime.UtcNow
+        };
+        if (content is not null) doc["content"] = new BsonBinaryData(content);
+        return C("photos").InsertOneAsync(doc, cancellationToken: ct);
+    }
 }
